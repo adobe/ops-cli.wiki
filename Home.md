@@ -11,9 +11,15 @@ The ops-cli can be used to manage a fleet of servers (which don't have to necess
 - connect to a given server (using SSH)
 - copy files to/from servers
 - open a tunnel to a server (in case we want to access a service that is running on that specific server, on localhost)
+- run an ansible playbook on the servers
 
 It is especially useful when these servers don't have a public IP. Instead, if there is bastion in front of them (as the single point of contact), ops-cli can leverage it in order to SSH to those instance, which have only a private IP.
-## 3. Create Kubernetes clusters with ops-cli and Terraform
+
+## 3. Application deployments
+
+You can use ops to perform rolling deployments of (web) apps. By using an ansible playbook, we were able to take 5% of the nodes at a time, and run `remove from load balancer`, `service upgrade` and `service restart` on each batch. This allowed us to upgrade our app on all nodes and restart them with a rolling window. Right now we're moving towards using [Spinnaker](https://www.spinnaker.io/) for app deployment.
+
+## 4. Create Kubernetes clusters with ops-cli and Terraform
 In order to quickly spin up Kubernetes clusters (in a repeatable and automated fashion), we turned again to the **ops-cli**. Terraform supports deploying a Kubernetes cluster in AWS (via what's called an Amazon Elastic Kubernetes service). We are using ops-cli to perform templating of this AWS EKS terraform module, so that we can re-use it, which allows us to deploy multiple Kubernetes clusters (across different regions/environments).
 
 Once the Kubernetes cluster is up and running, we want to install some common packages before deploying our own apps. These include: cluster-autoscaler, logging (eg. fluentd), metrics (eg. prometheus), tracing (eg. New Relic), continous deployment (eg. Spinnaker) and so forth. Luckily, these are all already available, packaged as Helm charts (https://github.com/helm/charts/tree/master/stable). 
